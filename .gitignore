@@ -1,0 +1,19 @@
+# Env
+.env
+.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Data/runtime logs
+data/
+*.log
+
+# Frontend artifacts
+frontend/node_modules/
+frontend/.next/
+
+# OS/editor
+.DS_Store

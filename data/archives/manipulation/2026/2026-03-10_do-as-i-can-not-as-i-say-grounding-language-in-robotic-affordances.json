@@ -1,0 +1,33 @@
+{
+  "date": "2026-03-10",
+  "subfield": "manipulation",
+  "paper": {
+    "paper_id": "2204.01691",
+    "title": "Do As I Can, Not As I Say: Grounding Language in Robotic Affordances",
+    "abstract": "Introduces SayCan for language-guided robot task execution with affordance grounding.",
+    "authors": [
+      "Michael Ahn",
+      "Anthony Brohan",
+      "Noah Brown",
+      "et al."
+    ],
+    "url": "https://arxiv.org/abs/2204.01691",
+    "published_at": "2026-03-10T10:46:40.849398+00:00",
+    "venue": "Conference on Robot Learning",
+    "citation_count": 2796,
+    "influential_citation_count": 183,
+    "score": 3071.5
+  },
+  "summary": {
+    "contribution": "The paper proposes a new approach in embodied AI: Do As I Can, Not As I Say: Grounding Language in Robotic Affordances.",
+    "method": "Core method is inferred from abstract: Introduces SayCan for language-guided robot task execution with affordance grounding....",
+    "experiments": "The paper reports empirical validation; inspect the full text for benchmark details.",
+    "limitations": "Potential limitations are not fully extracted without full-paper parsing.",
+    "why_it_matters": "It may influence robotics policy learning, generalization, and real-world deployment.",
+    "tags": [
+      "embodied-ai",
+      "auto-generated"
+    ],
+    "confidence": "low"
+  }
+}
