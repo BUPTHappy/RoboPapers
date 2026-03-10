@@ -1,17 +1,20 @@
 import "./styles.css";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { Inter, Newsreader } from "next/font/google";
+import LanguageSwitcher from "../components/LanguageSwitcher";
+import { messages } from "../lib/i18n";
+import { getLang } from "../lib/lang";
 
-const sans = IBM_Plex_Sans({
+const sans = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-sans"
 });
 
-const serif = Source_Serif_4({
+const serif = Newsreader({
   subsets: ["latin"],
-  weight: ["400", "600"],
+  weight: ["400", "500"],
   variable: "--font-serif"
 });
 
@@ -20,9 +23,11 @@ export const metadata = {
   description: "Daily Embodied AI paper discovery"
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const lang = await getLang();
+  const m = messages[lang];
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body className={`${sans.variable} ${serif.variable}`}>
         <header className="top-nav-wrap">
           <div className="top-nav">
@@ -30,11 +35,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               RoboPapers
             </Link>
             <nav className="menu">
-              <Link href="/">Home</Link>
-              <Link href="/archive">Archive</Link>
-              <Link href="/trending">Trending</Link>
-              <Link href="/about">About</Link>
+              <Link href="/">{m.nav.home}</Link>
+              <Link href="/archive">{m.nav.archive}</Link>
+              <Link href="/trending">{m.nav.trending}</Link>
+              <Link href="/about">{m.nav.about}</Link>
             </nav>
+            <LanguageSwitcher lang={lang} />
           </div>
         </header>
         {children}

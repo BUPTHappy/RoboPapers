@@ -27,6 +27,9 @@ class PaperOut(BaseModel):
     published_date: date | None = None
     url_arxiv: str | None = None
     url_pdf: str | None = None
+    repo_url: str | None = None
+    project_url: str | None = None
+    demo_media_url: str | None = None
     tags: list[str]
     score: float | None = None
     citations: int = 0

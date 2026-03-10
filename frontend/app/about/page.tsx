@@ -1,17 +1,19 @@
 export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+import { messages } from "../../lib/i18n";
+import { getLang } from "../../lib/lang";
+
+export default async function AboutPage() {
+  const lang = await getLang();
+  const m = messages[lang];
   return (
     <main className="container">
       <header className="header">
-        <h1>About RoboPapers</h1>
-        <p className="muted">Daily structured discovery for Embodied AI research.</p>
+        <h1>{m.about.title}</h1>
+        <p className="muted">{m.about.subtitle}</p>
       </header>
       <section className="card">
-        <p>
-          RoboPapers automatically discovers high-impact papers, generates AI-assisted interpretations, and
-          archives them by research sub-domain for continuous tracking.
-        </p>
+        <p>{m.about.body}</p>
       </section>
     </main>
   );

@@ -13,6 +13,7 @@ from app.pipeline.enricher import enrich_many
 from app.pipeline.github_updater import update_readme
 from app.pipeline.scorer import apply_diversity_rules, apply_filters, compute_phase2_score
 from app.pipeline.tagger import assign_tags
+from app.services.paper_links import discover_paper_links
 from app.services.anthropic_client import generate_explanation
 from app.services.cache import cache_delete_prefix
 from app.services.seeds import manual_seed_papers
@@ -40,6 +41,9 @@ def _upsert_paper(db: Session, data: dict) -> Paper:
     paper.published_date = _normalize_published(data)
     paper.url_arxiv = data.get("url_arxiv")
     paper.url_pdf = data.get("url_pdf")
+    paper.repo_url = data.get("repo_url")
+    paper.project_url = data.get("project_url")
+    paper.demo_media_url = data.get("demo_media_url")
     paper.tags = data.get("tags", [])
     paper.score = float(data.get("score", 0.0))
     paper.citations = int(data.get("citations", 0))
@@ -60,6 +64,10 @@ def run_daily_pipeline(db: Session) -> dict:
         p["tags"] = assign_tags(p["title"], p["abstract"])
         p["published_date"] = p.get("published_date")
         p["citations"] = int(p.get("citations", 0))
+        links = discover_paper_links(p["arxiv_id"])
+        p["repo_url"] = links.get("repo_url")
+        p["project_url"] = links.get("project_url")
+        p["demo_media_url"] = links.get("demo_media_url")
 
     max_citations = max((p.get("citations", 0) for p in papers), default=0)
     for p in papers:

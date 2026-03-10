@@ -19,6 +19,9 @@ export type Paper = {
   published_date?: string;
   url_arxiv?: string;
   url_pdf?: string;
+  repo_url?: string;
+  project_url?: string;
+  demo_media_url?: string;
   tags: string[];
   score?: number;
   citations: number;

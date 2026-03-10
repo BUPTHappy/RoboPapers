@@ -30,10 +30,18 @@ def wait_for_db(max_attempts: int = 20, delay_sec: float = 1.5) -> None:
         raise last_error
 
 
+def ensure_schema_compatibility() -> None:
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE papers ADD COLUMN IF NOT EXISTS repo_url VARCHAR(255)"))
+        conn.execute(text("ALTER TABLE papers ADD COLUMN IF NOT EXISTS project_url VARCHAR(255)"))
+        conn.execute(text("ALTER TABLE papers ADD COLUMN IF NOT EXISTS demo_media_url VARCHAR(500)"))
+
+
 @app.on_event("startup")
 def startup() -> None:
     wait_for_db()
     Base.metadata.create_all(bind=engine)
+    ensure_schema_compatibility()
     with SessionLocal() as db:
         seed_if_empty(db)
 

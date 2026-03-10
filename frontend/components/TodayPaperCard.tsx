@@ -3,52 +3,85 @@
 import { useState } from "react";
 
 import type { Paper } from "../lib/api";
+import { messages, type Lang } from "../lib/i18n";
 
 type Props = {
   paper: Paper;
+  lang: Lang;
 };
 
-export default function TodayPaperCard({ paper }: Props) {
+export default function TodayPaperCard({ paper, lang }: Props) {
+  const m = messages[lang].paperCard;
   const [activeTab, setActiveTab] = useState<"overview" | "publication" | "analysis">("overview");
-  const [copied, setCopied] = useState(false);
-
-  const copyLink = async () => {
-    const url = paper.url_arxiv ?? "";
-    if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const media = paper.demo_media_url ?? "";
+  const isVideo = media.endsWith(".mp4") || media.endsWith(".webm");
+  const isEmbed = media.includes("youtube.com/embed/") || media.includes("player.vimeo.com/");
 
   return (
-    <article className="card card-hover">
-      <h2>Today&apos;s Paper</h2>
+    <article className="card">
+      <h2>{m.todayPaper}</h2>
       <p>
         <strong>{paper.title}</strong>
       </p>
       <p className="muted">
-        {paper.venue ?? "arXiv"} · {paper.published_date ?? "unknown date"}
+        {paper.venue ?? m.arxiv} · {paper.published_date ?? m.unknownDate}
       </p>
       <p>{paper.explanation?.tldr ?? paper.abstract}</p>
 
       <div className="actions-row">
+        <span className="dot dot-green" aria-hidden="true" />
         <a href={paper.url_arxiv ?? "#"} target="_blank" rel="noreferrer">
-          arXiv
+          {m.arxiv}
         </a>
+        <span className="dot dot-sand" aria-hidden="true" />
         <a href={paper.url_pdf ?? "#"} target="_blank" rel="noreferrer">
-          PDF
+          {m.pdf}
         </a>
-        <button type="button" className="chip" onClick={copyLink}>
-          {copied ? "Copied" : "Copy link"}
-        </button>
+        {paper.repo_url ? (
+          <>
+            <span className="dot dot-stone" aria-hidden="true" />
+            <a href={paper.repo_url} target="_blank" rel="noreferrer">
+              {m.githubRepo}
+            </a>
+          </>
+        ) : null}
+        {paper.project_url ? (
+          <>
+            <span className="dot dot-gold" aria-hidden="true" />
+            <a href={paper.project_url} target="_blank" rel="noreferrer">
+              {m.projectPage}
+            </a>
+          </>
+        ) : null}
       </div>
 
+      {media ? (
+        <div className="media-preview">
+          {isEmbed ? (
+            <iframe
+              className="media-frame media-iframe"
+              src={media}
+              title={m.projectDemoVideo}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          ) : isVideo ? (
+            <video className="media-frame" src={media} controls muted loop playsInline preload="metadata" />
+          ) : (
+            <img className="media-frame" src={media} alt={m.projectDemoImage} loading="lazy" />
+          )}
+        </div>
+      ) : (
+        <div className="media-preview media-placeholder">
+          <p className="muted">{m.mediaFallback}</p>
+        </div>
+      )}
+
       {paper.explanation?.model_used ? (
-        <p className="muted">AI interpretation model: {paper.explanation.model_used}</p>
+        <p className="muted">
+          {m.aiModel}: {paper.explanation.model_used}
+        </p>
       ) : null}
 
       <hr className="sep" />
@@ -58,34 +91,34 @@ export default function TodayPaperCard({ paper }: Props) {
           className={`tab-btn ${activeTab === "overview" ? "tab-btn-active" : ""}`}
           onClick={() => setActiveTab("overview")}
         >
-          Overview
+          {m.overview}
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === "publication" ? "tab-btn-active" : ""}`}
           onClick={() => setActiveTab("publication")}
         >
-          Publication
+          {m.publication}
         </button>
         <button
           type="button"
           className={`tab-btn ${activeTab === "analysis" ? "tab-btn-active" : ""}`}
           onClick={() => setActiveTab("analysis")}
         >
-          AI Analysis
+          {m.aiAnalysis}
         </button>
       </div>
 
       {activeTab === "overview" ? (
         <section className="fade-in">
           <p>
-            <strong>Title:</strong> {paper.title}
+            <strong>{m.title}:</strong> {paper.title}
           </p>
           <p>
-            <strong>Authors:</strong> {paper.authors?.length ? paper.authors.join(", ") : "N/A"}
+            <strong>{m.authors}:</strong> {paper.authors?.length ? paper.authors.join(", ") : m.na}
           </p>
           <p>
-            <strong>Highlights:</strong> {paper.explanation?.tldr ?? "N/A"}
+            <strong>{m.highlights}:</strong> {paper.explanation?.tldr ?? m.na}
           </p>
         </section>
       ) : null}
@@ -93,40 +126,40 @@ export default function TodayPaperCard({ paper }: Props) {
       {activeTab === "publication" ? (
         <section className="fade-in">
           <p>
-            <strong>Public Date:</strong> {paper.published_date ?? "N/A"}
+            <strong>{m.publicationDate}:</strong> {paper.published_date ?? m.na}
           </p>
           <p>
-            <strong>Publication Venue:</strong> {paper.venue ?? "arXiv preprint"}
+            <strong>{m.publicationVenue}:</strong> {paper.venue ?? `${m.arxiv} preprint`}
           </p>
           <p>
-            <strong>Final Published In:</strong> {paper.venue && paper.venue !== "arXiv" ? paper.venue : "Not finalized / preprint"}
+            <strong>{m.finalPublishedIn}:</strong> {paper.venue && paper.venue !== "arXiv" ? paper.venue : m.na}
           </p>
           <p>
-            <strong>Research Team:</strong> {paper.authors?.length ? paper.authors.join(", ") : "N/A"}
+            <strong>{m.researchTeam}:</strong> {paper.authors?.length ? paper.authors.join(", ") : m.na}
           </p>
         </section>
       ) : null}
 
       {activeTab === "analysis" ? (
         <section className="fade-in">
-          <h3>AI Structured Interpretation</h3>
+          <h3>{m.aiStructuredInterpretation}</h3>
           <p>
-            <strong>Problem:</strong> {paper.explanation?.problem ?? "N/A"}
+            <strong>{m.problem}:</strong> {paper.explanation?.problem ?? m.na}
           </p>
           <p>
-            <strong>Key Idea:</strong> {paper.explanation?.key_idea ?? "N/A"}
+            <strong>{m.keyIdea}:</strong> {paper.explanation?.key_idea ?? m.na}
           </p>
           <p>
-            <strong>Method:</strong> {paper.explanation?.method ?? "N/A"}
+            <strong>{m.method}:</strong> {paper.explanation?.method ?? m.na}
           </p>
           <p>
-            <strong>Experiments:</strong> {paper.explanation?.experiments ?? "N/A"}
+            <strong>{m.experiments}:</strong> {paper.explanation?.experiments ?? m.na}
           </p>
           <p>
-            <strong>Limitations:</strong> {paper.explanation?.limitations ?? "N/A"}
+            <strong>{m.limitations}:</strong> {paper.explanation?.limitations ?? m.na}
           </p>
           <p>
-            <strong>Why It Matters:</strong> {paper.explanation?.why_it_matters ?? "N/A"}
+            <strong>{m.whyItMatters}:</strong> {paper.explanation?.why_it_matters ?? m.na}
           </p>
         </section>
       ) : null}

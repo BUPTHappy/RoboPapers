@@ -8,8 +8,29 @@ from app.models.paper import Explanation, Paper
 from app.schemas.paper import PaperListOut, PaperOut
 from app.services.anthropic_client import generate_explanation
 from app.services.cache import CACHE_KEYS, cache_delete_prefix, cache_get_json, cache_set_json
+from app.services.paper_links import discover_paper_links
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
+
+
+def _hydrate_links(db: Session, paper: Paper) -> None:
+    if paper.repo_url and paper.project_url and paper.demo_media_url:
+        return
+    links = discover_paper_links(paper.arxiv_id)
+    changed = False
+    if not paper.repo_url and links.get("repo_url"):
+        paper.repo_url = links["repo_url"]
+        changed = True
+    if not paper.project_url and links.get("project_url"):
+        paper.project_url = links["project_url"]
+        changed = True
+    if not paper.demo_media_url and links.get("demo_media_url"):
+        paper.demo_media_url = links["demo_media_url"]
+        changed = True
+    if changed:
+        db.add(paper)
+        db.commit()
+        db.refresh(paper)
 
 
 @router.get("/today", response_model=PaperOut)
@@ -30,6 +51,7 @@ def get_today_paper(db: Session = Depends(get_db)) -> Paper:
     if not paper:
         raise HTTPException(status_code=404, detail="No papers found")
 
+    _hydrate_links(db, paper)
     payload = jsonable_encoder(PaperOut.model_validate(paper))
     cache_set_json(CACHE_KEYS["today"], payload, ttl_sec=3600)
     return payload
@@ -52,6 +74,8 @@ def list_papers(
         q = q.filter(Paper.tags.any(tag))
     total = q.count()
     items = q.order_by(desc(Paper.featured_date), desc(Paper.score)).offset((page - 1) * size).limit(size).all()
+    for item in items:
+        _hydrate_links(db, item)
     payload = jsonable_encoder(PaperListOut(total=total, items=items))
     cache_set_json(cache_key, payload, ttl_sec=3600)
     return payload
